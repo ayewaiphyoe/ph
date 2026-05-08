@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ログイン — 安否管理システム</title>
+  <link rel="stylesheet" href="login.css">
+</head>
+<body>
+<div class="login-wrap">
+  <div class="login-card">
+
+    <div class="logo-row">
+      <div class="logo-icon">&#128737;</div>
+      <div class="logo-text">SafetyPortal</div>
+    </div>
+
+    <h1>ログイン</h1>
+    <p class="subtitle">社員IDとパスワードを入力してください</p>
+
+    <div class="banner error" id="banner-error">
+      <span class="banner-msg" id="banner-error-msg"></span>
+      <button class="banner-close" onclick="closeBanner()">✕</button>
+    </div>
+
+    <div class="role-tabs">
+      <button class="role-tab active" id="tab-user"  onclick="switchRole('USER')">一般社員（USER）</button>
+      <button class="role-tab"        id="tab-admin" onclick="switchRole('ADMIN')">管理者（ADMIN）</button>
+    </div>
+
+    <!-- ロール説明 -->
+    <div class="role-desc" id="role-desc-user">
+    </div>
+    <div class="role-desc" id="role-desc-admin" style="display:none;">
+    </div>
+
+    <!-- 社員ID -->
+    <div class="field">
+      <label for="employeeId">社員ID</label>
+      <input type="text" id="employeeId" placeholder="例: EMP001" autocomplete="username">
+      <span class="field-err" id="err-id">社員IDを入力してください</span>
+    </div>
+
+    <!-- パスワード -->
+    <div class="field" style="margin-top:14px;">
+      <label for="password">パスワード</label>
+      <div class="pw-wrap">
+        <input type="password" id="password" placeholder="8文字以上・英数字・記号" autocomplete="current-password">
+        <button class="toggle-pw" id="togglePw" type="button" title="表示切替">
+          <span id="eye">&#128065;</span>
+        </button>
+      </div>
+      <span class="field-err" id="err-pw">パスワードを入力してください</span>
+    </div>
+
+    <!-- hidden: 選択中のrole -->
+    <input type="hidden" id="selected-role" value="USER">
+
+    <!-- ログインボタン -->
+    <button class="btn-login" id="loginBtn" onclick="doLogin()">
+      <span id="btn-text">ログイン</span>
+      <span id="btn-spin" style="display:none;" class="spinner"></span>
+    </button>
+
+    <!-- デモアカウント -->
+    <div class="demo-box">
+      <p>デモアカウント</p>
+      <div class="demo-row">
+        <span>USER &nbsp;<code>EMP001</code> / <code>pass1234!</code></span>
+        <button onclick="fill('EMP001','pass1234!','USER')">入力</button>
+      </div>
+      <div class="demo-row">
+        <span>ADMIN <code>ADM001</code> / <code>admin567!</code></span>
+        <button onclick="fill('ADM001','admin567!','ADMIN')">入力</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+<script src="utils.js"></script>
+<script src="login.js"></script>
+</body>
+</html>

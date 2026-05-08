@@ -1,0 +1,235 @@
+/* ============================================================
+   login.css — ログイン画面スタイル
+   担当：ピョー
+   ============================================================ */
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Space+Mono:wght@700&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #0f1117; --surface: #181c27; --surface2: #1e2334;
+  --border: rgba(255,255,255,0.08); --border-md: rgba(255,255,255,0.15);
+  --accent: #4f6ef7; --accent2: #7c94ff; --accent-hover: #3d5ce0;
+  --text: #e8eaf0; --text-muted: #7a819a;
+  --error-bg: rgba(220,60,60,0.12); --error-border: rgba(220,60,60,0.5); --error-text: #f07070;
+  --admin-accent: #e05c8a; --admin-hover: #c44a74;
+  --radius: 10px;
+}
+
+html, body {
+  height: 100%;
+  font-family: 'Noto Sans JP', sans-serif;
+  background: var(--bg); color: var(--text);
+}
+
+body {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 100vh; position: relative; overflow: hidden;
+}
+
+body::before {
+  content: ''; position: fixed; inset: 0;
+  background-image:
+    linear-gradient(rgba(79,110,247,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(79,110,247,0.04) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+body::after {
+  content: ''; position: fixed;
+  width: 600px; height: 600px; top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, rgba(79,110,247,0.1) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+/* ADMINモード時のglow色変更 */
+body.admin-mode::after {
+  background: radial-gradient(circle, rgba(224,92,138,0.1) 0%, transparent 70%);
+}
+
+.login-wrap {
+  position: relative; z-index: 1;
+  width: 100%; padding: 20px;
+  display: flex; justify-content: center;
+}
+
+.login-card {
+  width: 100%; max-width: 440px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px; padding: 44px 40px;
+  box-shadow: 0 40px 80px rgba(0,0,0,0.5);
+  animation: fadeUp 0.45s ease both;
+  transition: border-color 0.3s;
+}
+
+body.admin-mode .login-card {
+  border-color: rgba(224,92,138,0.3);
+}
+
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(16px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+
+.logo-row { display: flex; align-items: center; gap: 10px; margin-bottom: 28px; }
+.logo-icon { font-size: 24px; }
+.logo-text { font-family: 'Space Mono', monospace; font-size: 15px; font-weight: 700; color: var(--accent2); }
+
+body.admin-mode .logo-text { color: var(--admin-accent); }
+
+h1 { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+.subtitle { font-size: 13px; color: var(--text-muted); margin-bottom: 20px; }
+
+/* ===== ロールタブ ===== */
+.role-tabs {
+  display: flex; gap: 6px;
+  background: var(--surface2);
+  border-radius: var(--radius);
+  padding: 4px; margin-bottom: 12px;
+}
+
+.role-tab {
+  flex: 1; padding: 8px 12px;
+  border: none; border-radius: 8px;
+  background: none; color: var(--text-muted);
+  font-family: 'Noto Sans JP', sans-serif;
+  font-size: 13px; font-weight: 500;
+  cursor: pointer; transition: all 0.2s;
+}
+
+.role-tab.active {
+  background: var(--accent); color: #fff;
+}
+
+.role-tab:last-child.active {
+  background: var(--admin-accent);
+}
+
+.role-tab:not(.active):hover { color: var(--text); }
+
+/* ロール説明 */
+.role-desc {
+  font-size: 12px; color: var(--text-muted);
+  margin-bottom: 20px; padding: 8px 12px;
+  background: var(--surface2); border-radius: 8px;
+  border-left: 3px solid var(--accent);
+}
+
+body.admin-mode .role-desc {
+  border-left-color: var(--admin-accent);
+}
+
+/* バナー */
+.banner {
+  display: none; align-items: flex-start; gap: 8px;
+  padding: 11px 13px; border-radius: var(--radius);
+  margin-bottom: 16px; font-size: 13px; line-height: 1.5;
+  animation: shake 0.35s ease;
+}
+.banner.show { display: flex; }
+.banner.error {
+  background: var(--error-bg);
+  border: 1px solid var(--error-border);
+  color: var(--error-text);
+}
+.banner-msg { flex: 1; }
+.banner-close {
+  background: none; border: none; cursor: pointer;
+  color: inherit; opacity: 0.6; font-size: 15px;
+}
+@keyframes shake {
+  0%,100%{transform:translateX(0)} 20%{transform:translateX(-5px)}
+  40%{transform:translateX(5px)} 60%{transform:translateX(-3px)} 80%{transform:translateX(3px)}
+}
+
+/* フィールド */
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label {
+  font-size: 11px; font-weight: 500; color: var(--text-muted);
+  text-transform: uppercase; letter-spacing: 0.06em;
+}
+.field input {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: var(--radius); color: var(--text);
+  font-family: 'Noto Sans JP', sans-serif;
+  font-size: 14px; padding: 11px 14px; outline: none; width: 100%;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.field input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(79,110,247,0.15);
+}
+body.admin-mode .field input:focus {
+  border-color: var(--admin-accent);
+  box-shadow: 0 0 0 3px rgba(224,92,138,0.15);
+}
+.field input.invalid {
+  border-color: var(--error-border) !important;
+  box-shadow: 0 0 0 3px rgba(220,60,60,0.12) !important;
+}
+.field-err { font-size: 12px; color: var(--error-text); display: none; }
+.field-err.show { display: block; }
+
+.pw-wrap { position: relative; }
+.pw-wrap input { padding-right: 44px; }
+.toggle-pw {
+  position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+  background: none; border: none; cursor: pointer; color: var(--text-muted);
+  font-size: 16px; padding: 4px; transition: color 0.15s;
+}
+.toggle-pw:hover { color: var(--text); }
+
+/* ログインボタン */
+.btn-login {
+  width: 100%; margin-top: 20px; padding: 13px;
+  background: var(--accent); color: #fff; border: none;
+  border-radius: var(--radius); font-family: 'Noto Sans JP', sans-serif;
+  font-size: 15px; font-weight: 700; cursor: pointer;
+  transition: background 0.2s, transform 0.1s;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.btn-login:hover { background: var(--accent-hover); }
+body.admin-mode .btn-login { background: var(--admin-accent); }
+body.admin-mode .btn-login:hover { background: var(--admin-hover); }
+.btn-login:active { transform: scale(0.98); }
+.btn-login:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.spinner {
+  width: 18px; height: 18px;
+  border: 2px solid rgba(255,255,255,0.3); border-top-color: #fff;
+  border-radius: 50%; animation: spin 0.7s linear infinite; display: inline-block;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* デモボックス */
+.demo-box {
+  margin-top: 24px; padding: 13px;
+  background: var(--surface2); border-radius: var(--radius);
+  border: 1px dashed var(--border-md);
+}
+.demo-box > p {
+  font-size: 11px; color: var(--text-muted);
+  text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px;
+}
+.demo-row {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 12px; color: var(--text-muted); margin-top: 6px;
+}
+.demo-row code {
+  font-size: 11px; background: rgba(255,255,255,0.06);
+  padding: 1px 6px; border-radius: 4px; color: var(--accent2);
+}
+.demo-row button {
+  font-size: 11px; background: none;
+  border: 1px solid var(--border-md); border-radius: 5px;
+  color: var(--text-muted); cursor: pointer; padding: 2px 8px;
+  font-family: 'Noto Sans JP', sans-serif; transition: border-color 0.15s, color 0.15s;
+}
+.demo-row button:hover { border-color: var(--accent); color: var(--accent2); }
+
+@media (max-width: 480px) {
+  .login-card { padding: 28px 20px; }
+  .role-tab { font-size: 12px; padding: 7px 8px; }
+}

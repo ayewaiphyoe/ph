@@ -1,0 +1,20 @@
+/* ============================================================
+   employees.css — 社員管理ページ固有スタイル
+   担当：クオン（削除UI・誤操作防止）
+   ============================================================ */
+
+/* 管理者のみ操作ボタン表示 */
+.admin-only { display: none; }
+body.is-admin .admin-only { display: inline-flex; }
+
+/* 【クオン担当】削除警告メッセージ（誤操作防止） */
+.delete-warn {
+  margin-top: 12px;
+  padding: 10px 13px;
+  background: rgba(122, 197, 216, 0.08);
+  border: 1px solid rgba(220,60,60,0.3);
+  border-radius: 8px;
+  font-size: 12px;
+  color: var(--error-text);
+  line-height: 1.6;
+}

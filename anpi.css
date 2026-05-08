@@ -1,0 +1,24 @@
+/* anpi.css — 安否情報ページ固有スタイル */
+
+/* 状態バッジ色はcommon.cssで定義済み */
+/* ページ固有の追加スタイルのみここに記述 */
+
+.anpi-comment {
+  max-width: 200px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.detail-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+}
+.detail-row:last-child { border-bottom: none; }
+.detail-label { color: var(--text-muted); font-size: 12px; }
+.detail-value { font-weight: 500; }

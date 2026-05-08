@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<!-- 担当：ピョー（認証・権限制御）、シン（データ管理）、チュー（CSV・検索）、クオン（部署関連付け・削除UI） -->
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>社員管理 — 安否管理システム</title>
+  <link rel="stylesheet" href="common.css">
+  <link rel="stylesheet" href="employees.css">
+</head>
+<body>
+
+<nav class="nav">
+  <span class="nav-brand">&#128737; SafetyPortal</span>
+  <a href="anpi.html"      class="nav-link"><span>安否情報</span></a>
+  <a href="employees.html" class="nav-link active"><span>社員管理</span></a>
+  <div class="nav-spacer"></div>
+  <div class="nav-user">
+    <span id="nav-name"></span>
+    <button class="nav-logout" onclick="logout()">ログアウト</button>
+  </div>
+</nav>
+
+<main class="main">
+
+  <div class="page-header">
+    <h2 class="page-title">社員管理</h2>
+    <div class="page-actions">
+      <!-- 【シン担当】新規社員を登録する -->
+      <button class="btn btn-primary"   onclick="openAddModal()">&#43; 新規登録</button>
+      <!-- 【チュー担当】ユーザ操作で出力可能にする -->
+      <button class="btn btn-secondary" onclick="exportEmployeesCSV()">CSV出力</button>
+    </div>
+  </div>
+
+  <div class="banner error"   id="banner-error">
+    <span class="banner-msg" id="banner-error-msg"></span>
+    <button class="banner-close" onclick="hideBanner('error')">✕</button>
+  </div>
+  <div class="banner success" id="banner-success">
+    <span class="banner-msg" id="banner-success-msg"></span>
+    <button class="banner-close" onclick="hideBanner('success')">✕</button>
+  </div>
+
+  <!-- 【チュー担当】検索条件を入力するUI・条件に一致するデータを抽出 -->
+  <div class="search-bar">
+    <input  type="text" id="q-name" placeholder="氏名で検索">
+    <select id="q-dept"><option value="">全部署</option></select>
+    <select id="q-role">
+      <option value="">全権限</option>
+      <option value="USER">USER</option>
+      <option value="ADMIN">ADMIN</option>
+    </select>
+    <button class="btn btn-secondary btn-sm" onclick="renderTable()">検索</button>
+    <button class="btn btn-secondary btn-sm" onclick="clearSearch()">クリア</button>
+  </div>
+
+  <!-- 【シン担当】社員情報を取得・削除データを非表示 -->
+  <div class="card" style="padding:0; overflow:hidden;">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>社員ID</th><th>氏名</th><th>部署</th>
+            <th>権限</th><th>作成日</th><th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="emp-tbody"></tbody>
+      </table>
+    </div>
+    <div class="empty-state" id="empty-emp" style="display:none;">社員情報がありません</div>
+  </div>
+
+</main>
+
+<!-- 【シン担当】新規登録 / 編集モーダル（社員と部署を関連付ける） -->
+<div class="modal-overlay" id="modal-emp">
+  <div class="modal" style="max-width:560px;">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-emp-title">社員を登録</span>
+      <button class="modal-close" onclick="closeModal('modal-emp')">&#10005;</button>
+    </div>
+
+    <div class="banner error" id="modal-banner">
+      <span class="banner-msg" id="modal-banner-msg"></span>
+    </div>
+
+    <div class="form-grid">
+      <div class="field">
+        <label for="m-id">社員ID *</label>
+        <input type="text" id="m-id" placeholder="例: EMP003">
+        <span class="field-err" id="err-m-id"></span>
+      </div>
+      <div class="field">
+        <label for="m-name">氏名 *</label>
+        <input type="text" id="m-name" placeholder="例: 鈴木 花子">
+        <span class="field-err" id="err-m-name"></span>
+      </div>
+      <!-- 【クオン担当】社員と部署を関連付ける -->
+      <div class="field">
+        <label for="m-dept">部署 *</label>
+        <select id="m-dept"></select>
+        <span class="field-err" id="err-m-dept"></span>
+      </div>
+      <div class="field">
+        <label for="m-role">権限 *</label>
+        <select id="m-role">
+          <option value="USER">USER（一般社員）</option>
+          <option value="ADMIN">ADMIN（管理者）</option>
+        </select>
+      </div>
+      <!-- 【ピョー担当】安全なパスワード形式を強制 -->
+      <div class="field" id="pw-field">
+        <label for="m-pw">パスワード *</label>
+        <input type="password" id="m-pw" placeholder="8文字以上・英数字・記号">
+        <span class="field-err" id="err-m-pw"></span>
+      </div>
+      <div class="field" id="pw-confirm-field">
+        <label for="m-pw2">パスワード（確認） *</label>
+        <input type="password" id="m-pw2" placeholder="同じパスワードを入力">
+        <span class="field-err" id="err-m-pw2"></span>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-emp')">キャンセル</button>
+      <button class="btn btn-primary"   id="modal-save-btn" onclick="saveEmployee()">登録する</button>
+    </div>
+  </div>
+</div>
+
+<!-- 【クオン担当】削除確認モーダル（誤操作防止・削除操作UIを提供） -->
+<div class="modal-overlay" id="modal-delete">
+  <div class="modal" style="max-width:400px;">
+    <div class="modal-header">
+      <span class="modal-title">&#9888; 削除の確認</span>
+      <button class="modal-close" onclick="closeModal('modal-delete')">&#10005;</button>
+    </div>
+    <p id="delete-msg" style="color:var(--text-muted);font-size:14px;line-height:1.8;"></p>
+    <div class="delete-warn">この操作はデータを非表示にします（論理削除）。完全削除は90日後に自動実行されます。</div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-delete')">キャンセル</button>
+      <button class="btn btn-danger"    id="confirm-delete-btn">削除する</button>
+    </div>
+  </div>
+</div>
+
+<script src="utils.js"></script>
+<script src="employees.js"></script>
+</body>
+</html>

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<!-- 担当：アン（安否登録UI・一覧）、ピョー（認証・権限）、シン（データ管理）、チュー（CSV・検索） -->
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>安否情報 — 安否管理システム</title>
+  <link rel="stylesheet" href="common.css">
+  <link rel="stylesheet" href="anpi.css">
+</head>
+<body>
+
+<nav class="nav">
+  <span class="nav-brand">&#128737; SafetyPortal</span>
+  <a href="anpi.html"      class="nav-link active"><span>安否情報</span></a>
+  <a href="employees.html" class="nav-link"><span>社員管理</span></a>
+  <div class="nav-spacer"></div>
+  <div class="nav-user">
+    <span id="nav-name"></span>
+    <button class="nav-logout" onclick="logout()">ログアウト</button>
+  </div>
+</nav>
+
+<main class="main">
+
+  <div class="page-header">
+    <h2 class="page-title">安否情報</h2>
+    <div class="page-actions">
+      <!-- 【アン担当】ユーザが安否を入力できるUIを提供 -->
+      <button class="btn btn-success" onclick="openMyModal()">&#43; 自分の安否を登録</button>
+      <!-- 【チュー担当】ユーザ操作で出力可能にする -->
+      <button class="btn btn-secondary" onclick="exportAnpiCSV()">CSV出力</button>
+    </div>
+  </div>
+
+  <div class="banner error"   id="banner-error">
+    <span class="banner-msg" id="banner-error-msg"></span>
+    <button class="banner-close" onclick="hideBanner('error')">✕</button>
+  </div>
+  <div class="banner success" id="banner-success">
+    <span class="banner-msg" id="banner-success-msg"></span>
+    <button class="banner-close" onclick="hideBanner('success')">✕</button>
+  </div>
+
+  <!-- 【シン担当】情報を視覚的に表示（サマリカード） -->
+  <div class="stat-grid" id="stat-grid"></div>
+
+  <!-- 【チュー担当】必要な情報を素早く探せるようにする（検索UI） -->
+  <div class="search-bar">
+    <input  type="text" id="q-name"   placeholder="氏名で検索">
+    <select id="q-dept"><option value="">全部署</option></select>
+    <select id="q-status">
+      <option value="">全ステータス</option>
+      <option value="安全">安全</option>
+      <option value="負傷">負傷</option>
+      <option value="危険">危険</option>
+      <option value="未報告">未報告</option>
+    </select>
+    <button class="btn btn-secondary btn-sm" onclick="renderTable()">検索</button>
+    <button class="btn btn-secondary btn-sm" onclick="clearSearch()">クリア</button>
+  </div>
+
+  <!-- 【アン担当】安否情報を一覧で取得し全体状況を把握可能にする -->
+  <div class="card" style="padding:0; overflow:hidden;">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>社員ID</th><th>氏名</th><th>部署</th>
+            <th>状態</th><th>コメント</th><th>更新日時</th><th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="anpi-tbody"></tbody>
+      </table>
+    </div>
+    <div class="empty-state" id="empty-anpi" style="display:none;">安否情報がありません</div>
+  </div>
+
+</main>
+
+<!-- 【アン担当】安否登録/編集モーダル（ユーザが安否を入力できるUI） -->
+<div class="modal-overlay" id="modal-anpi">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-anpi-title">安否を登録</span>
+      <button class="modal-close" onclick="closeModal('modal-anpi')">&#10005;</button>
+    </div>
+
+    <div class="banner error" id="modal-banner">
+      <span class="banner-msg" id="modal-banner-msg"></span>
+    </div>
+
+    <div class="form-grid" style="grid-template-columns:1fr;">
+      <div class="field">
+        <label for="m-status">状態 *</label>
+        <select id="m-status">
+          <option value="">選択してください</option>
+          <option value="安全">✅ 安全</option>
+          <option value="負傷">⚠️ 負傷</option>
+          <option value="危険">🚨 危険</option>
+          <option value="不明">❓ 不明</option>
+        </select>
+        <span class="field-err" id="err-status">状態を選択してください</span>
+      </div>
+      <div class="field">
+        <label for="m-comment">コメント</label>
+        <textarea id="m-comment" rows="3" placeholder="状況を入力してください（任意）"></textarea>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-anpi')">キャンセル</button>
+      <button class="btn btn-primary"   onclick="saveAnpiRecord()">登録する</button>
+    </div>
+  </div>
+</div>
+
+<!-- 【アン担当】詳細モーダル（個別の安否情報を取得・表示） -->
+<div class="modal-overlay" id="modal-detail">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">安否詳細</span>
+      <button class="modal-close" onclick="closeModal('modal-detail')">&#10005;</button>
+    </div>
+    <div id="detail-body"></div>
+    <div class="modal-footer" id="detail-footer"></div>
+  </div>
+</div>
+
+<script src="utils.js"></script>
+<script src="anpi.js"></script>
+</body>
+</html>
